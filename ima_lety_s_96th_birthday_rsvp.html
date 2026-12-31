@@ -1,0 +1,137 @@
+<!-- ... existing code ... -->
+            <p class="text-xs uppercase tracking-widest font-semibold text-gold-600 mb-6">
+                February 6 &amp; 7, 2027 &bull; Two-Day Family Celebration
+            </p>
+
+            <!-- Preview Mode Notice (shown only when GOOGLE_SCRIPT_URL is still the placeholder) -->
+            <div id="preview-notice" class="hidden max-w-md mx-auto mb-5 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800 text-left">
+                <strong class="font-semibold">Preview Mode:</strong> This RSVP was tested locally because <code class="font-mono bg-amber-100 px-1 rounded">GOOGLE_SCRIPT_URL</code> has not been set yet. Replace it in <code class="font-mono bg-amber-100 px-1 rounded">index.html</code> to send live responses to your Google Sheet.
+            </div>
+
+            <!-- Summary Box -->
+<!-- ... existing code ... -->
+    <script>
+        // ============================================================
+        // GOOGLE SHEETS INTEGRATION
+        // Paste your deployed Google Apps Script Web App URL below.
+        // ============================================================
+        const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+
+        // ... existing code ...
+        const confirmationSubtitle = document.getElementById('confirmation-subtitle');
+        const summaryName = document.getElementById('summary-name');
+        const summaryStatus = document.getElementById('summary-status');
+        const previewNotice = document.getElementById('preview-notice');
+        // ... existing code ...
+
+        // Form Submission Handler
+        rsvpForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Basic validation
+            const primaryName = (document.getElementById('guest-name-1')?.value || guestNameInput?.value || '').trim();
+            if (!primaryName) {
+                showMessage('Please enter your name before submitting your RSVP.', 'error');
+                return;
+            }
+
+            const isAttending = selectedAttendance === 'yes';
+            const guestCount = isAttending ? currentGuestCount : 0;
+
+            // Collect all dynamic guest names
+            const guestNameInputs = document.querySelectorAll('.guest-name-input');
+            const guestNamesArray = [];
+            if (isAttending) {
+                guestNameInputs.forEach((input) => {
+                    const val = input.value.trim();
+                    if (val) guestNamesArray.push(val);
+                });
+                if (guestNamesArray.length === 0) guestNamesArray.push(primaryName);
+            } else {
+                guestNamesArray.push(primaryName);
+            }
+
+            const contact = (document.getElementById('contact-info')?.value || '').trim();
+            const message = (document.getElementById('guest-message')?.value || '').trim();
+
+            const payload = {
+                timestamp: new Date().toISOString(),
+                attending: isAttending ? 'Yes' : 'No',
+                guestCount: guestCount,
+                guestNames: guestNamesArray.join(', '),
+                contact: contact,
+                message: message
+            };
+
+            const submitBtn = rsvpForm.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn ? submitBtn.innerHTML : 'Send RSVP';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = 'Sending RSVP...';
+                submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            }
+
+            const isPreviewMode = !GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+
+            try {
+                if (!isPreviewMode) {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                }
+
+                // Optional local receipt/fallback so the organizer preview panel still works locally
+                const entry = {
+                    name: primaryName,
+                    attending: isAttending,
+                    guestCount: guestCount,
+                    guestNames: guestNamesArray,
+                    contact: contact,
+                    message: message,
+                    timestamp: payload.timestamp
+                };
+                try {
+                    const existing = JSON.parse(localStorage.getItem('imaLetyRsvps') || '[]');
+                    existing.push(entry);
+                    localStorage.setItem('imaLetyRsvps', JSON.stringify(existing));
+                } catch (_) {
+                    // Ignore storage quota or privacy-mode errors
+                }
+
+                // Toggle Preview Mode notice
+                if (previewNotice) {
+                    previewNotice.classList.toggle('hidden', !isPreviewMode);
+                }
+
+                // Populate Confirmation Card
+                summaryName.textContent = entry.name;
+                if (entry.attending) {
+                    confirmationSubtitle.textContent = 'We cannot wait to celebrate Ima Lety’s 96th Birthday with you on February 6 & 7, 2027!';
+                    summaryStatus.textContent = 'Yes, Attending';
+                    // ... existing code ...
+                }
+
+                // Show confirmation view
+                rsvpForm.classList.add('hidden');
+                confirmationCard.classList.remove('hidden');
+                confirmationCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } catch (err) {
+                console.error('RSVP submission error:', err);
+                showMessage('Sorry, there was a problem sending your RSVP. Please try again or contact John Joshua.', 'error');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
+                    submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                }
+            }
+        });
+        // ... existing code ...
+    </script>
+</body>
+</html>
