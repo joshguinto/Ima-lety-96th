@@ -1,80 +1,435 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ima Lety's 96th Birthday RSVP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (elegant serif) & Inter (clean sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#F7F1E5',
+                            200: '#ECE1CC',
+                        },
+                        gold: {
+                            400: '#D4B06A',
+                            500: '#B89146',
+                            600: '#9A7532',
+                        },
+                        burgundy: {
+                            700: '#6D2430',
+                            800: '#541A24',
+                            900: '#3D1219',
+                        },
+                        sage: {
+                            50: '#F3F6F2',
+                            200: '#D3DDD0',
+                            700: '#4A5D46',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream-50 text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Main Decorative Container -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+
+        <!-- Hero Section -->
+        <header class="text-center mb-8 sm:mb-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cream-100 border border-gold-400/40 text-gold-600 text-xs uppercase tracking-[0.2em] font-semibold mb-5">
+                <span>✦</span>
+                <span>You Are Invited</span>
+                <span>✦</span>
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-burgundy-800 tracking-tight leading-tight mb-3">
+                Ima Lety’s 96th Birthday
+            </h1>
+
+            <p class="font-serif italic text-lg sm:text-xl text-gold-600 mb-4">
+                Celebrating 96 wonderful years of love, grace &amp; family
+            </p>
+
+            <div class="flex items-center justify-center gap-3 my-5">
+                <span class="h-px w-12 sm:w-20 bg-gold-400/50"></span>
+                <span class="text-gold-500 text-sm">❀</span>
+                <span class="h-px w-12 sm:w-20 bg-gold-400/50"></span>
+            </div>
+        </header>
+
+        <!-- Event Details Card -->
+        <section class="bg-white/90 backdrop-blur-sm border border-gold-400/30 rounded-3xl shadow-sm p-6 sm:p-8 mb-8 text-center">
+            <p class="text-xs uppercase tracking-[0.2em] font-semibold text-gold-600 mb-2">
+                Save the Dates
+            </p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-burgundy-800 mb-1">
+                February 6 &amp; 7, 2027
+            </h2>
+            <p class="text-sm sm:text-base text-stone-600 mb-4">
+                Two-Day Family Celebration
+            </p>
+            <div class="inline-block bg-sage-50 border border-sage-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-sage-700">
+                Kindly let us know if you can join us so we can prepare a warm welcome for everyone.
+            </div>
+        </section>
+
+        <!-- Inline Message Box (replaces alert()) -->
+        <div id="message-box" class="hidden mb-6 rounded-2xl px-4 py-3 text-sm font-medium border transition-all duration-300" role="alert"></div>
+
+        <!-- RSVP Form Card -->
+        <form id="rsvp-form" class="bg-white border border-cream-200 rounded-3xl shadow-lg shadow-stone-200/50 p-6 sm:p-10 space-y-8">
+            <div class="text-center border-b border-cream-100 pb-5">
+                <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-burgundy-800">
+                    RSVP
+                </h3>
+                <p class="text-sm text-stone-500 mt-1">
+                    Please fill out your response below
+                </p>
+            </div>
+
+            <!-- Question 1: Are you coming? -->
+            <div class="space-y-3">
+                <label class="block text-sm font-semibold text-stone-700 uppercase tracking-wider">
+                    1. Are you coming?
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                        type="button"
+                        id="btn-yes"
+                        class="attendance-btn w-full py-4 px-5 rounded-2xl border-2 border-burgundy-700 bg-burgundy-700 text-white font-medium text-base transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:bg-burgundy-800 focus:outline-none focus:ring-2 focus:ring-gold-400"
+                        data-value="yes"
+                    >
+                        <span class="text-lg">✓</span>
+                        <span>Yes, I’m coming!</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="btn-no"
+                        class="attendance-btn w-full py-4 px-5 rounded-2xl border-2 border-cream-200 bg-cream-50 text-stone-700 font-medium text-base transition-all duration-200 flex items-center justify-center gap-2 hover:border-gold-400 hover:bg-cream-100 focus:outline-none focus:ring-2 focus:ring-gold-400"
+                        data-value="no"
+                    >
+                        <span class="text-lg">✕</span>
+                        <span>No, sorry I can’t</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Attending Section: How many & Guest Names -->
+            <div id="attending-fields" class="space-y-6 transition-all duration-300">
+                <!-- Question 2: How many are you? -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-stone-700 uppercase tracking-wider">
+                        2. How many are you?
+                    </label>
+                    <div class="flex items-center justify-between sm:justify-start gap-4 bg-cream-50 border border-cream-200 rounded-2xl p-3 max-w-xs">
+                        <button
+                            type="button"
+                            id="decrement-btn"
+                            class="w-12 h-12 rounded-xl bg-white border border-cream-200 text-burgundy-800 text-xl font-semibold shadow-sm hover:bg-cream-100 active:scale-95 transition flex items-center justify-center"
+                            aria-label="Decrease guest count"
+                        >
+                            −
+                        </button>
+                        <div class="text-center min-w-[4rem]">
+                            <span id="guest-count-display" class="text-2xl font-serif font-bold text-burgundy-800">1</span>
+                            <p id="guest-count-label" class="text-xs text-stone-500">Guest</p>
+                        </div>
+                        <button
+                            type="button"
+                            id="increment-btn"
+                            class="w-12 h-12 rounded-xl bg-white border border-cream-200 text-burgundy-800 text-xl font-semibold shadow-sm hover:bg-cream-100 active:scale-95 transition flex items-center justify-center"
+                            aria-label="Increase guest count"
+                        >
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question 3: State their name(s) -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-stone-700 uppercase tracking-wider">
+                        3. State their name(s)
+                    </label>
+                    <p class="text-xs text-stone-500">
+                        Please list the full name of each person attending.
+                    </p>
+                    <div id="guest-names-container" class="space-y-3">
+                        <!-- Dynamic guest inputs are rendered here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Declining Section: Single Name Input (shown only when "No" is selected) -->
+            <div id="declining-fields" class="hidden space-y-3">
+                <label for="declining-name" class="block text-sm font-semibold text-stone-700 uppercase tracking-wider">
+                    Your Name
+                </label>
+                <input
+                    type="text"
+                    id="declining-name"
+                    placeholder="Enter your full name"
+                    class="w-full px-4 py-3.5 rounded-2xl border border-cream-200 bg-cream-50 text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-gold-400 focus:bg-white transition"
+                >
+                <p class="text-xs text-stone-500 italic">
+                    We will surely miss you! Thank you for letting us know.
+                </p>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-2">
+                <button
+                    type="submit"
+                    id="submit-btn"
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-burgundy-700 to-burgundy-800 text-white font-semibold text-base tracking-wide shadow-md shadow-burgundy-900/20 hover:from-burgundy-800 hover:to-burgundy-900 active:scale-[0.99] transition-all duration-200"
+                >
+                    Send RSVP
+                </button>
+            </div>
+        </form>
+
+        <!-- Confirmation Card (shown after submitting) -->
+        <section id="confirmation-card" class="hidden bg-white border border-gold-400/40 rounded-3xl shadow-lg p-8 sm:p-10 text-center">
+            <div class="w-16 h-16 mx-auto mb-5 rounded-full bg-sage-50 border border-sage-200 flex items-center justify-center text-sage-700 text-3xl">
+                ✓
+            </div>
+            <h2 class="font-serif text-3xl font-bold text-burgundy-800 mb-2">
+                Thank You!
+            </h2>
+            <p id="confirmation-subtitle" class="text-stone-600 text-sm sm:text-base max-w-md mx-auto mb-3">
+                We cannot wait to celebrate Ima Lety’s 96th Birthday with you on February 6 &amp; 7, 2027!
+            </p>
             <p class="text-xs uppercase tracking-widest font-semibold text-gold-600 mb-6">
                 February 6 &amp; 7, 2027 &bull; Two-Day Family Celebration
             </p>
 
-            <!-- Preview Mode Notice (shown only when GOOGLE_SCRIPT_URL is still the placeholder) -->
-            <div id="preview-notice" class="hidden max-w-md mx-auto mb-5 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800 text-left">
-                <strong class="font-semibold">Preview Mode:</strong> This RSVP was tested locally because <code class="font-mono bg-amber-100 px-1 rounded">GOOGLE_SCRIPT_URL</code> has not been set yet. Replace it in <code class="font-mono bg-amber-100 px-1 rounded">index.html</code> to send live responses to your Google Sheet.
+            <!-- Summary Box -->
+            <div class="bg-cream-50 border border-cream-200 rounded-2xl p-5 max-w-md mx-auto text-left space-y-2.5 text-sm mb-6">
+                <div class="flex justify-between gap-4">
+                    <span class="text-stone-500">Status</span>
+                    <span id="summary-status" class="font-semibold text-burgundy-800">Yes, Attending</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-stone-500">Guests</span>
+                    <span id="summary-count" class="font-semibold text-stone-800">1</span>
+                </div>
+                <div class="border-t border-cream-200 pt-2.5">
+                    <span class="block text-stone-500 text-xs uppercase tracking-wider mb-1">Name(s)</span>
+                    <span id="summary-names" class="font-medium text-stone-800">—</span>
+                </div>
             </div>
 
-            <!-- Summary Box -->
-<!-- ... existing code ... -->
+            <button
+                type="button"
+                id="reset-btn"
+                class="inline-flex items-center justify-center px-6 py-3 rounded-2xl border border-gold-400/60 bg-cream-50 text-burgundy-800 font-medium text-sm hover:bg-cream-100 transition"
+            >
+                Submit another response
+            </button>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center mt-10 text-xs text-stone-500 space-y-1">
+            <p class="font-serif italic text-gold-600 text-sm">
+                With love, from our family to yours
+            </p>
+            <p>
+                Questions? Please reach out to John Joshua.
+            </p>
+        </footer>
+    </main>
+
     <script>
         // ============================================================
         // GOOGLE SHEETS INTEGRATION
-        // Paste your deployed Google Apps Script Web App URL below.
         // ============================================================
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwUaRdxB0hO7WAJb5jny1ycRr3xuXW3DPk_RjxUPNCNR1JPi2dfUYe0uvUfjVA/exec";
 
-        // ... existing code ...
+        // State
+        let selectedAttendance = 'yes';
+        let currentGuestCount = 1;
+        const MAX_GUESTS = 20;
+
+        // DOM Elements
+        const rsvpForm = document.getElementById('rsvp-form');
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const attendingFields = document.getElementById('attending-fields');
+        const decliningFields = document.getElementById('declining-fields');
+        const decliningNameInput = document.getElementById('declining-name');
+        const decrementBtn = document.getElementById('decrement-btn');
+        const incrementBtn = document.getElementById('increment-btn');
+        const guestCountDisplay = document.getElementById('guest-count-display');
+        const guestCountLabel = document.getElementById('guest-count-label');
+        const guestNamesContainer = document.getElementById('guest-names-container');
+        const messageBox = document.getElementById('message-box');
+        const confirmationCard = document.getElementById('confirmation-card');
         const confirmationSubtitle = document.getElementById('confirmation-subtitle');
-        const summaryName = document.getElementById('summary-name');
         const summaryStatus = document.getElementById('summary-status');
-        const previewNotice = document.getElementById('preview-notice');
-        // ... existing code ...
+        const summaryCount = document.getElementById('summary-count');
+        const summaryNames = document.getElementById('summary-names');
+        const resetBtn = document.getElementById('reset-btn');
+        const submitBtn = document.getElementById('submit-btn');
+
+        // Show inline banner message (never uses alert())
+        function showMessage(text, type = 'error') {
+            messageBox.textContent = text;
+            messageBox.className = 'mb-6 rounded-2xl px-4 py-3 text-sm font-medium border transition-all duration-300';
+            if (type === 'error') {
+                messageBox.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+            } else {
+                messageBox.classList.add('bg-sage-50', 'border-sage-200', 'text-sage-700');
+            }
+            messageBox.classList.remove('hidden');
+            messageBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+        }
+
+        // Toggle Yes / No UI
+        function setAttendance(value) {
+            selectedAttendance = value;
+            hideMessage();
+
+            if (value === 'yes') {
+                btnYes.className = 'attendance-btn w-full py-4 px-5 rounded-2xl border-2 border-burgundy-700 bg-burgundy-700 text-white font-medium text-base transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:bg-burgundy-800 focus:outline-none focus:ring-2 focus:ring-gold-400';
+                btnNo.className = 'attendance-btn w-full py-4 px-5 rounded-2xl border-2 border-cream-200 bg-cream-50 text-stone-700 font-medium text-base transition-all duration-200 flex items-center justify-center gap-2 hover:border-gold-400 hover:bg-cream-100 focus:outline-none focus:ring-2 focus:ring-gold-400';
+                attendingFields.classList.remove('hidden');
+                decliningFields.classList.add('hidden');
+            } else {
+                btnNo.className = 'attendance-btn w-full py-4 px-5 rounded-2xl border-2 border-burgundy-700 bg-burgundy-700 text-white font-medium text-base transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:bg-burgundy-800 focus:outline-none focus:ring-2 focus:ring-gold-400';
+                btnYes.className = 'attendance-btn w-full py-4 px-5 rounded-2xl border-2 border-cream-200 bg-cream-50 text-stone-700 font-medium text-base transition-all duration-200 flex items-center justify-center gap-2 hover:border-gold-400 hover:bg-cream-100 focus:outline-none focus:ring-2 focus:ring-gold-400';
+                attendingFields.classList.add('hidden');
+                decliningFields.classList.remove('hidden');
+            }
+        }
+
+        // Render dynamic guest name inputs while preserving typed values
+        function renderGuestNameInputs() {
+            const existingValues = [];
+            guestNamesContainer.querySelectorAll('.guest-name-input').forEach((input) => {
+                existingValues.push(input.value);
+            });
+
+            guestNamesContainer.innerHTML = '';
+
+            for (let i = 1; i <= currentGuestCount; i++) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex items-center gap-3';
+
+                const badge = document.createElement('span');
+                badge.className = 'w-8 h-8 rounded-full bg-cream-100 border border-gold-400/40 text-burgundy-800 text-xs font-semibold flex items-center justify-center shrink-0';
+                badge.textContent = i;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `guest-name-${i}`;
+                input.placeholder = i === 1 ? 'Your full name (Guest 1)' : `Guest ${i} full name`;
+                input.value = existingValues[i - 1] || '';
+                input.className = 'guest-name-input w-full px-4 py-3.5 rounded-2xl border border-cream-200 bg-cream-50 text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-gold-400 focus:bg-white transition';
+
+                wrapper.appendChild(badge);
+                wrapper.appendChild(input);
+                guestNamesContainer.appendChild(wrapper);
+            }
+
+            guestCountDisplay.textContent = currentGuestCount;
+            guestCountLabel.textContent = currentGuestCount === 1 ? 'Guest' : 'Guests';
+        }
+
+        // Event Listeners
+        btnYes.addEventListener('click', () => setAttendance('yes'));
+        btnNo.addEventListener('click', () => setAttendance('no'));
+
+        decrementBtn.addEventListener('click', () => {
+            if (currentGuestCount > 1) {
+                currentGuestCount--;
+                renderGuestNameInputs();
+            }
+        });
+
+        incrementBtn.addEventListener('click', () => {
+            if (currentGuestCount < MAX_GUESTS) {
+                currentGuestCount++;
+                renderGuestNameInputs();
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            confirmationCard.classList.add('hidden');
+            rsvpForm.classList.remove('hidden');
+            decliningNameInput.value = '';
+            currentGuestCount = 1;
+            setAttendance('yes');
+            renderGuestNameInputs();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
 
         // Form Submission Handler
         rsvpForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-
-            // Basic validation
-            const primaryName = (document.getElementById('guest-name-1')?.value || guestNameInput?.value || '').trim();
-            if (!primaryName) {
-                showMessage('Please enter your name before submitting your RSVP.', 'error');
-                return;
-            }
+            hideMessage();
 
             const isAttending = selectedAttendance === 'yes';
-            const guestCount = isAttending ? currentGuestCount : 0;
+            let guestNamesArray = [];
+            let guestCount = 0;
 
-            // Collect all dynamic guest names
-            const guestNameInputs = document.querySelectorAll('.guest-name-input');
-            const guestNamesArray = [];
             if (isAttending) {
-                guestNameInputs.forEach((input) => {
+                guestCount = currentGuestCount;
+                guestNamesContainer.querySelectorAll('.guest-name-input').forEach((input) => {
                     const val = input.value.trim();
                     if (val) guestNamesArray.push(val);
                 });
-                if (guestNamesArray.length === 0) guestNamesArray.push(primaryName);
-            } else {
-                guestNamesArray.push(primaryName);
-            }
 
-            const contact = (document.getElementById('contact-info')?.value || '').trim();
-            const message = (document.getElementById('guest-message')?.value || '').trim();
+                if (guestNamesArray.length === 0) {
+                    showMessage('Please enter at least one guest name before sending your RSVP.', 'error');
+                    return;
+                }
+            } else {
+                const name = decliningNameInput.value.trim();
+                if (!name) {
+                    showMessage('Please enter your name so we know who responded.', 'error');
+                    return;
+                }
+                guestNamesArray.push(name);
+            }
 
             const payload = {
                 timestamp: new Date().toISOString(),
                 attending: isAttending ? 'Yes' : 'No',
                 guestCount: guestCount,
-                guestNames: guestNamesArray.join(', '),
-                contact: contact,
-                message: message
+                guestNames: guestNamesArray.join(', ')
             };
 
-            const submitBtn = rsvpForm.querySelector('button[type="submit"]');
-            const originalBtnText = submitBtn ? submitBtn.innerHTML : 'Send RSVP';
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = 'Sending RSVP...';
-                submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
-            }
+            // Loading state
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending RSVP...';
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
 
-            const isPreviewMode = !GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+            const isConfigured = GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
 
             try {
-                if (!isPreviewMode) {
+                if (isConfigured) {
                     await fetch(GOOGLE_SCRIPT_URL, {
                         method: 'POST',
                         mode: 'no-cors',
@@ -85,38 +440,17 @@
                     });
                 }
 
-                // Optional local receipt/fallback so the organizer preview panel still works locally
-                const entry = {
-                    name: primaryName,
-                    attending: isAttending,
-                    guestCount: guestCount,
-                    guestNames: guestNamesArray,
-                    contact: contact,
-                    message: message,
-                    timestamp: payload.timestamp
-                };
-                try {
-                    const existing = JSON.parse(localStorage.getItem('imaLetyRsvps') || '[]');
-                    existing.push(entry);
-                    localStorage.setItem('imaLetyRsvps', JSON.stringify(existing));
-                } catch (_) {
-                    // Ignore storage quota or privacy-mode errors
-                }
+                // Update confirmation card
+                summaryStatus.textContent = isAttending ? 'Yes, Attending' : 'No, Unable to Attend';
+                summaryCount.textContent = isAttending ? String(guestCount) : '0';
+                summaryNames.textContent = guestNamesArray.join(', ');
 
-                // Toggle Preview Mode notice
-                if (previewNotice) {
-                    previewNotice.classList.toggle('hidden', !isPreviewMode);
-                }
-
-                // Populate Confirmation Card
-                summaryName.textContent = entry.name;
-                if (entry.attending) {
+                if (isAttending) {
                     confirmationSubtitle.textContent = 'We cannot wait to celebrate Ima Lety’s 96th Birthday with you on February 6 & 7, 2027!';
-                    summaryStatus.textContent = 'Yes, Attending';
-                    // ... existing code ...
+                } else {
+                    confirmationSubtitle.textContent = 'Thank you for letting us know. We will miss you at Ima Lety’s 96th Birthday celebration!';
                 }
 
-                // Show confirmation view
                 rsvpForm.classList.add('hidden');
                 confirmationCard.classList.remove('hidden');
                 confirmationCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -124,14 +458,14 @@
                 console.error('RSVP submission error:', err);
                 showMessage('Sorry, there was a problem sending your RSVP. Please try again or contact John Joshua.', 'error');
             } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = originalBtnText;
-                    submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                }
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
             }
         });
-        // ... existing code ...
+
+        // Initial render
+        renderGuestNameInputs();
     </script>
 </body>
 </html>
