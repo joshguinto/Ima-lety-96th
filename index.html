@@ -175,6 +175,60 @@
                         <!-- Dynamic guest inputs are rendered here by JavaScript -->
                     </div>
                 </div>
+
+                <!-- Question 4: Overnight Stay -->
+                <div class="space-y-3 pt-2 border-t border-cream-100">
+                    <label class="block text-sm font-semibold text-stone-700 uppercase tracking-wider">
+                        4. Are you going to sleep overnight?
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button
+                            type="button"
+                            id="overnight-yes"
+                            class="w-full py-3.5 px-4 rounded-2xl border-2 border-cream-200 bg-cream-50 text-stone-700 font-medium text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 hover:border-gold-400 hover:bg-cream-100 focus:outline-none focus:ring-2 focus:ring-gold-400"
+                        >
+                            <span>✓</span>
+                            <span>Yes</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="overnight-no"
+                            class="w-full py-3.5 px-4 rounded-2xl border-2 border-burgundy-700 bg-burgundy-700 text-white font-medium text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:bg-burgundy-800 focus:outline-none focus:ring-2 focus:ring-gold-400"
+                        >
+                            <span>✕</span>
+                            <span>No</span>
+                        </button>
+                    </div>
+
+                    <!-- Overnight Guest Count (shown only when "Yes" is selected) -->
+                    <div id="overnight-count-section" class="hidden pt-2 space-y-2">
+                        <label class="block text-xs font-semibold text-stone-600 uppercase tracking-wider">
+                            How many will sleep overnight?
+                        </label>
+                        <div class="flex items-center justify-between sm:justify-start gap-4 bg-cream-50 border border-cream-200 rounded-2xl p-3 max-w-xs">
+                            <button
+                                type="button"
+                                id="overnight-decrement-btn"
+                                class="w-11 h-11 rounded-xl bg-white border border-cream-200 text-burgundy-800 text-xl font-semibold shadow-sm hover:bg-cream-100 active:scale-95 transition flex items-center justify-center"
+                                aria-label="Decrease overnight guest count"
+                            >
+                                −
+                            </button>
+                            <div class="text-center min-w-[4rem]">
+                                <span id="overnight-count-display" class="text-2xl font-serif font-bold text-burgundy-800">1</span>
+                                <p id="overnight-count-label" class="text-xs text-stone-500">Guest</p>
+                            </div>
+                            <button
+                                type="button"
+                                id="overnight-increment-btn"
+                                class="w-11 h-11 rounded-xl bg-white border border-cream-200 text-burgundy-800 text-xl font-semibold shadow-sm hover:bg-cream-100 active:scale-95 transition flex items-center justify-center"
+                                aria-label="Increase overnight guest count"
+                            >
+                                +
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Declining Section: Single Name Input (shown only when "No" is selected) -->
@@ -230,6 +284,10 @@
                     <span class="text-stone-500">Guests</span>
                     <span id="summary-count" class="font-semibold text-stone-800">1</span>
                 </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-stone-500">Sleeping Overnight</span>
+                    <span id="summary-overnight" class="font-semibold text-stone-800">No</span>
+                </div>
                 <div class="border-t border-cream-200 pt-2.5">
                     <span class="block text-stone-500 text-xs uppercase tracking-wider mb-1">Name(s)</span>
                     <span id="summary-names" class="font-medium text-stone-800">—</span>
@@ -265,6 +323,8 @@
         // State
         let selectedAttendance = 'yes';
         let currentGuestCount = 1;
+        let selectedOvernight = 'no';
+        let currentOvernightCount = 1;
         const MAX_GUESTS = 20;
 
         // DOM Elements
@@ -279,11 +339,19 @@
         const guestCountDisplay = document.getElementById('guest-count-display');
         const guestCountLabel = document.getElementById('guest-count-label');
         const guestNamesContainer = document.getElementById('guest-names-container');
+        const overnightYesBtn = document.getElementById('overnight-yes');
+        const overnightNoBtn = document.getElementById('overnight-no');
+        const overnightCountSection = document.getElementById('overnight-count-section');
+        const overnightDecrementBtn = document.getElementById('overnight-decrement-btn');
+        const overnightIncrementBtn = document.getElementById('overnight-increment-btn');
+        const overnightCountDisplay = document.getElementById('overnight-count-display');
+        const overnightCountLabel = document.getElementById('overnight-count-label');
         const messageBox = document.getElementById('message-box');
         const confirmationCard = document.getElementById('confirmation-card');
         const confirmationSubtitle = document.getElementById('confirmation-subtitle');
         const summaryStatus = document.getElementById('summary-status');
         const summaryCount = document.getElementById('summary-count');
+        const summaryOvernight = document.getElementById('summary-overnight');
         const summaryNames = document.getElementById('summary-names');
         const resetBtn = document.getElementById('reset-btn');
         const submitBtn = document.getElementById('submit-btn');
@@ -323,6 +391,29 @@
             }
         }
 
+        // Toggle Overnight Yes / No UI
+        function setOvernight(value) {
+            selectedOvernight = value;
+            if (value === 'yes') {
+                overnightYesBtn.className = 'w-full py-3.5 px-4 rounded-2xl border-2 border-burgundy-700 bg-burgundy-700 text-white font-medium text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:bg-burgundy-800 focus:outline-none focus:ring-2 focus:ring-gold-400';
+                overnightNoBtn.className = 'w-full py-3.5 px-4 rounded-2xl border-2 border-cream-200 bg-cream-50 text-stone-700 font-medium text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 hover:border-gold-400 hover:bg-cream-100 focus:outline-none focus:ring-2 focus:ring-gold-400';
+                overnightCountSection.classList.remove('hidden');
+                if (currentOvernightCount > currentGuestCount) {
+                    currentOvernightCount = currentGuestCount;
+                }
+                updateOvernightDisplay();
+            } else {
+                overnightNoBtn.className = 'w-full py-3.5 px-4 rounded-2xl border-2 border-burgundy-700 bg-burgundy-700 text-white font-medium text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:bg-burgundy-800 focus:outline-none focus:ring-2 focus:ring-gold-400';
+                overnightYesBtn.className = 'w-full py-3.5 px-4 rounded-2xl border-2 border-cream-200 bg-cream-50 text-stone-700 font-medium text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 hover:border-gold-400 hover:bg-cream-100 focus:outline-none focus:ring-2 focus:ring-gold-400';
+                overnightCountSection.classList.add('hidden');
+            }
+        }
+
+        function updateOvernightDisplay() {
+            overnightCountDisplay.textContent = currentOvernightCount;
+            overnightCountLabel.textContent = currentOvernightCount === 1 ? 'Guest' : 'Guests';
+        }
+
         // Render dynamic guest name inputs while preserving typed values
         function renderGuestNameInputs() {
             const existingValues = [];
@@ -359,10 +450,16 @@
         // Event Listeners
         btnYes.addEventListener('click', () => setAttendance('yes'));
         btnNo.addEventListener('click', () => setAttendance('no'));
+        overnightYesBtn.addEventListener('click', () => setOvernight('yes'));
+        overnightNoBtn.addEventListener('click', () => setOvernight('no'));
 
         decrementBtn.addEventListener('click', () => {
             if (currentGuestCount > 1) {
                 currentGuestCount--;
+                if (currentOvernightCount > currentGuestCount) {
+                    currentOvernightCount = currentGuestCount;
+                    updateOvernightDisplay();
+                }
                 renderGuestNameInputs();
             }
         });
@@ -374,12 +471,28 @@
             }
         });
 
+        overnightDecrementBtn.addEventListener('click', () => {
+            if (currentOvernightCount > 1) {
+                currentOvernightCount--;
+                updateOvernightDisplay();
+            }
+        });
+
+        overnightIncrementBtn.addEventListener('click', () => {
+            if (currentOvernightCount < currentGuestCount) {
+                currentOvernightCount++;
+                updateOvernightDisplay();
+            }
+        });
+
         resetBtn.addEventListener('click', () => {
             confirmationCard.classList.add('hidden');
             rsvpForm.classList.remove('hidden');
             decliningNameInput.value = '';
             currentGuestCount = 1;
+            currentOvernightCount = 1;
             setAttendance('yes');
+            setOvernight('no');
             renderGuestNameInputs();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
@@ -392,6 +505,8 @@
             const isAttending = selectedAttendance === 'yes';
             let guestNamesArray = [];
             let guestCount = 0;
+            let overnightStay = 'No';
+            let overnightCount = 0;
 
             if (isAttending) {
                 guestCount = currentGuestCount;
@@ -403,6 +518,11 @@
                 if (guestNamesArray.length === 0) {
                     showMessage('Please enter at least one guest name before sending your RSVP.', 'error');
                     return;
+                }
+
+                if (selectedOvernight === 'yes') {
+                    overnightStay = 'Yes';
+                    overnightCount = currentOvernightCount;
                 }
             } else {
                 const name = decliningNameInput.value.trim();
@@ -417,7 +537,9 @@
                 timestamp: new Date().toISOString(),
                 attending: isAttending ? 'Yes' : 'No',
                 guestCount: guestCount,
-                guestNames: guestNamesArray.join(', ')
+                guestNames: guestNamesArray.join(', '),
+                overnightStay: overnightStay,
+                overnightCount: overnightCount
             };
 
             // Loading state
@@ -443,6 +565,9 @@
                 // Update confirmation card
                 summaryStatus.textContent = isAttending ? 'Yes, Attending' : 'No, Unable to Attend';
                 summaryCount.textContent = isAttending ? String(guestCount) : '0';
+                summaryOvernight.textContent = isAttending && selectedOvernight === 'yes'
+                    ? `Yes (${overnightCount})`
+                    : 'No';
                 summaryNames.textContent = guestNamesArray.join(', ');
 
                 if (isAttending) {
